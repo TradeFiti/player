@@ -21,7 +21,7 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const BASE = process.env.BASE || 'http://127.0.0.1:8765';
 const OUT = process.env.OUT || '/tmp/jo-qa';
 const PORT = 9333;
-const ROUTES = ['/', ...Array.from({ length: 10 }, (_, i) => `/${i + 1}/`), '/404.html'];
+const ROUTES = ['/templates/', ...Array.from({ length: 10 }, (_, i) => `/templates/${i + 1}/`), '/404.html'];
 const VIEWPORTS = [
   { w: 1440, h: 900, mobile: false },
   { w: 1024, h: 768, mobile: false },
@@ -277,7 +277,7 @@ async function run() {
     current = `${route} no-js`;
     await page.goto(BASE + route);
     const nj = await page.eval(`({ hidden: [...document.querySelectorAll('[data-reveal]')].filter(el => parseFloat(getComputedStyle(el).opacity) < 0.99).length, videos: document.querySelectorAll('video').length, imgs: document.querySelectorAll('main img').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth })`).catch(() => null);
-    if (nj && (nj.hidden || (route !== '/' && nj.videos !== 12) || nj.over > 0)) fail(current, JSON.stringify(nj));
+    if (nj && (nj.hidden || (route !== '/templates/' && nj.videos !== 12) || nj.over > 0)) fail(current, JSON.stringify(nj));
     checks++;
   }
   await page.send('Emulation.setScriptExecutionDisabled', { value: false });

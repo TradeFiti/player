@@ -17,8 +17,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 VARIANTS = [str(n) for n in range(1, 11)]
-PROFILE_ROUTES = {n: ROOT / n / "index.html" for n in VARIANTS}
-HUB = ROOT / "index.html"
+PROFILE_ROUTES = {n: ROOT / "templates" / n / "index.html" for n in VARIANTS}
+HUB = ROOT / "templates" / "index.html"
 NOT_FOUND = ROOT / "404.html"
 ALL_PAGES = [HUB, NOT_FOUND, *PROFILE_ROUTES.values()]
 REQUIRED_ANCHORS = ["overview", "footage", "profile", "trial", "data", "gallery", "contact", "provenance"]
@@ -301,11 +301,11 @@ class HubTests(unittest.TestCase):
         raw, doc = load(HUB)
         self.assertIn("The Selection Room", doc.text)
         cards = doc.find("a", **{"data-card": True})
-        self.assertEqual(sorted(a.attrs["href"] for a in cards), sorted(f"/{n}/" for n in VARIANTS))
+        self.assertEqual(sorted(a.attrs["href"] for a in cards), sorted(f"/templates/{n}/" for n in VARIANTS))
         hrefs = {a.attrs.get("href") for a in doc.find("a")}
         for n in VARIANTS:
-            self.assertIn(f"/{n}/#footage", hrefs)
-            self.assertIn(f"/{n}/#contact", hrefs)
+            self.assertIn(f"/templates/{n}/#footage", hrefs)
+            self.assertIn(f"/templates/{n}/#contact", hrefs)
         self.assertIn("Joseph Omondi Ojwang", doc.text)
         self.assertIn("14 November 2026", doc.text)
 
@@ -332,14 +332,14 @@ class ProfileTests(unittest.TestCase):
             with self.subTest(route=n):
                 links = doc.find("a")
                 texts = {node_text(a): a.attrs.get("href") for a in links}
-                self.assertEqual(texts.get("All Designs"), "/")
+                self.assertEqual(texts.get("All Designs"), "/templates/")
                 prev = doc.find("a", rel="prev")
                 nxt = doc.find("a", rel="next")
                 self.assertEqual(len(prev), 1)
                 self.assertEqual(len(nxt), 1)
                 i = int(n)
-                self.assertEqual(prev[0].attrs["href"], f"/{(i - 2) % 10 + 1}/")
-                self.assertEqual(nxt[0].attrs["href"], f"/{i % 10 + 1}/")
+                self.assertEqual(prev[0].attrs["href"], f"/templates/{(i - 2) % 10 + 1}/")
+                self.assertEqual(nxt[0].attrs["href"], f"/templates/{i % 10 + 1}/")
                 toggles = doc.find("button", **{"data-switcher-toggle": True})
                 self.assertEqual(len(toggles), 1)
                 t = toggles[0]
@@ -347,9 +347,9 @@ class ProfileTests(unittest.TestCase):
                 panel = doc.find(id=t.attrs.get("aria-controls"))
                 self.assertEqual(len(panel), 1)
                 options = [a for a in links if "data-variant-link" in a.attrs]
-                self.assertEqual(sorted(a.attrs["href"] for a in options), sorted(f"/{v}/" for v in VARIANTS))
+                self.assertEqual(sorted(a.attrs["href"] for a in options), sorted(f"/templates/{v}/" for v in VARIANTS))
                 current = [a for a in options if a.attrs.get("aria-current") == "page"]
-                self.assertEqual([a.attrs["href"] for a in current], [f"/{n}/"])
+                self.assertEqual([a.attrs["href"] for a in current], [f"/templates/{n}/"])
 
     def test_above_fold_ctas(self):
         for n, raw, doc in self.each():

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the selector hub, ten profile designs and 404 page from one content model.
 
-    python3 tools/generate.py           write index.html, 1/..10/index.html, 404.html
+    python3 tools/generate.py           write templates/index.html, templates/1/..10/index.html, 404.html
     python3 tools/generate.py --check   exit 1 if any generated file is out of date
 
 Everything a scout needs is in the HTML; JavaScript only enhances it.
@@ -711,18 +711,18 @@ def design_bar(v):
     for x in VARIANTS:
         current = ' aria-current="page"' if x["n"] == v else ""
         opt_items.append(
-            f'<li><a data-variant-link href="/{x["n"]}/"{current}>'
+            f'<li><a data-variant-link href="/templates/{x["n"]}/"{current}>'
             f'<span class="sw-n">{x["n"]:02d}</span> <span class="sw-t">{e(x["name"])}</span> <small>{e(x["line"])}</small></a></li>'
         )
     opts = "".join(opt_items)
     return (
         '<nav class="design-bar" aria-label="Design variations">'
-        '<a class="db-all" href="/">All Designs</a>'
-        f'<a class="db-step" rel="prev" href="/{prev["n"]}/" aria-label="Previous design: {e(prev["name"])}"><span aria-hidden="true">←</span> <span class="db-step-t">Prev</span></a>'
+        '<a class="db-all" href="/templates/">All Designs</a>'
+        f'<a class="db-step" rel="prev" href="/templates/{prev["n"]}/" aria-label="Previous design: {e(prev["name"])}"><span aria-hidden="true">←</span> <span class="db-step-t">Prev</span></a>'
         '<div class="switcher"><button type="button" class="switcher-toggle" data-switcher-toggle aria-expanded="false" aria-controls="switcher-panel">'
         f'<span class="sw-cur">Design {v:02d}/10</span> <span class="sw-curname">{e(meta["name"])}</span> <span class="sw-short" aria-hidden="true">{v:02d}/10</span> <span class="sw-caret" aria-hidden="true">▾</span></button>'
         f'<div class="switcher-panel" id="switcher-panel" hidden><p class="sw-head">Switch design · keeps your place</p><ul>{opts}</ul></div></div>'
-        f'<a class="db-step" rel="next" href="/{nxt["n"]}/" aria-label="Next design: {e(nxt["name"])}"><span class="db-step-t">Next</span> <span aria-hidden="true">→</span></a>'
+        f'<a class="db-step" rel="next" href="/templates/{nxt["n"]}/" aria-label="Next design: {e(nxt["name"])}"><span class="db-step-t">Next</span> <span aria-hidden="true">→</span></a>'
         '<button type="button" class="motion-toggle" data-motion-toggle aria-pressed="false"><span class="mt-icon" aria-hidden="true"></span><span class="mt-label">Pause motion</span></button>'
         "</nav>"
     )
@@ -760,7 +760,7 @@ def footer():
         '<footer class="site-footer"><div class="foot-inner">'
         f'<p class="foot-name">{e(P["full_name"])} · {e(P["position"])} {e(P["number"])}</p>'
         f'<p>Representative: {e(REP["name"])} · <a href="mailto:{REP["email"]}">{REP["email"]}</a></p>'
-        f'<p>{UPDATED_TEXT} · <a href="/">All Designs</a> · <a href="#overview">Back to top</a></p>'
+        f'<p>{UPDATED_TEXT} · <a href="/templates/">All Designs</a> · <a href="#overview">Back to top</a></p>'
         "</div></footer>"
     )
 
@@ -836,17 +836,17 @@ def hub_page():
             f'<li class="card" style="--c1: {c1}; --c2: {c2}; --c3: {c3}" data-pointer-light data-reveal>'
             f'<div class="card-preview" aria-hidden="true">{img(stem, alt="")}<span class="card-num">{x["n"]:02d}</span>'
             '<span class="card-swatches"><i></i><i></i><i></i></span></div>'
-            f'<div class="card-body"><h3><a class="card-link" data-card href="/{x["n"]}/">{e(x["name"])}</a></h3>'
+            f'<div class="card-body"><h3><a class="card-link" data-card href="/templates/{x["n"]}/">{e(x["name"])}</a></h3>'
             f'<p>{e(x["line"])}</p>'
-            f'<ul class="card-shortcuts"><li><a href="/{x["n"]}/#footage">Watch<span class="sr-only"> footage in {e(x["name"])}</span></a></li>'
-            f'<li><a href="/{x["n"]}/#contact">Contact<span class="sr-only"> the representative via {e(x["name"])}</span></a></li></ul></div></li>'
+            f'<ul class="card-shortcuts"><li><a href="/templates/{x["n"]}/#footage">Watch<span class="sr-only"> footage in {e(x["name"])}</span></a></li>'
+            f'<li><a href="/templates/{x["n"]}/#contact">Contact<span class="sr-only"> the representative via {e(x["name"])}</span></a></li></ul></div></li>'
         )
     out += "</head>\n<body class=\"hub\">\n"
     out += '<a class="skip-link" href="#main">Skip to main content</a>\n'
     out += (
         '<header class="hub-header"><p class="hub-brand">J. Ojwang <span>#10</span></p>'
-        '<nav aria-label="Shortcuts"><ul><li><a href="#designs">Designs</a></li><li><a href="/1/#footage">Footage</a></li>'
-        '<li><a href="/1/#contact">Contact</a></li></ul></nav>'
+        '<nav aria-label="Shortcuts"><ul><li><a href="#designs">Designs</a></li><li><a href="/templates/1/#footage">Footage</a></li>'
+        '<li><a href="/templates/1/#contact">Contact</a></li></ul></nav>'
         '<button type="button" class="motion-toggle" data-motion-toggle aria-pressed="false"><span class="mt-icon" aria-hidden="true"></span><span class="mt-label">Pause motion</span></button></header>\n'
     )
     out += (
@@ -855,8 +855,8 @@ def hub_page():
         '<h1 id="hub-title">The Selection Room</h1>'
         f'<p class="hub-lede">Every design carries the same documented profile facts, all 12 clips, the full gallery and a direct line to Joseph\'s representative. Pick the presentation that suits how you scout.</p>'
         f"{idline()}"
-        '<div class="cta-row"><a class="btn btn--primary" href="/1/#footage">Watch Footage</a>'
-        '<a class="btn btn--ghost" href="/1/#contact">Contact Representative</a></div>'
+        '<div class="cta-row"><a class="btn btn--primary" href="/templates/1/#footage">Watch Footage</a>'
+        '<a class="btn btn--ghost" href="/templates/1/#contact">Contact Representative</a></div>'
         f"{stamp()}</div>"
         f'<figure class="hub-photo">{portrait(stem="joseph-match-carry")}<figcaption>{e(P["full_name"])} in match action</figcaption></figure></section>\n'
         '<section id="designs" class="hub-designs" aria-labelledby="designs-title"><div class="hub-designs-head">'
@@ -883,18 +883,18 @@ def not_found_page():
         '<main id="main" tabindex="-1"><section class="nf" aria-labelledby="nf-title">'
         '<p class="kicker">404</p><h1 id="nf-title">This page is offside</h1>'
         '<p>The address does not match any page. The profile is still one step away.</p>'
-        '<div class="cta-row"><a class="btn btn--primary" href="/">All Designs</a>'
-        '<a class="btn btn--ghost" href="/1/#footage">Watch Footage</a>'
-        '<a class="btn btn--ghost" href="/1/#contact">Contact Representative</a></div></section></main>\n'
+        '<div class="cta-row"><a class="btn btn--primary" href="/">Back to Profile</a>'
+        '<a class="btn btn--ghost" href="/#highlights">Watch Footage</a>'
+        '<a class="btn btn--ghost" href="/#contact">Contact Representative</a></div></section></main>\n'
         "</body>\n</html>\n"
     )
     return out
 
 
 def outputs():
-    files = {"index.html": hub_page(), "404.html": not_found_page()}
+    files = {"templates/index.html": hub_page(), "404.html": not_found_page()}
     for x in VARIANTS:
-        files[f'{x["n"]}/index.html'] = profile_page(x["n"])
+        files[f'templates/{x["n"]}/index.html'] = profile_page(x["n"])
     return files
 
 
