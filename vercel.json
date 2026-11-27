@@ -4,8 +4,13 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/:n(10|[1-9])/:path*",
-      "destination": "/templates/:n/:path*",
+      "source": "/:n(10|[1-9])/",
+      "destination": "/templates/:n/",
+      "permanent": true
+    },
+    {
+      "source": "/:n(10|[1-9])/:path+",
+      "destination": "/templates/:n/:path+",
       "permanent": true
     }
   ],
